@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Trading Journal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial;
+      padding: 15px;
+      background: #111;
+      color: white;
+    }
+
+    input, select {
+      padding: 8px;
+      margin: 5px;
+      width: 90%;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px;
+      background: orange;
+      border: none;
+      border-radius: 5px;
+      width: 95%;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .card {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+
+    .win { background: #0f5132; }
+    .loss { background: #842029; }
+
+    .summary {
+      background: #222;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>📊 Pro Trading Journal</h2>
+
+<input id="pair" placeholder="Pair (EURUSD)">
+<input id="entry" placeholder="Entry">
+<input id="sl" placeholder="Stop Loss">
+<input id="pnl" placeholder="Profit/Loss (₹ or $)">
+<select id="type">
+  <option value="win">Win</option>
+  <option value="loss">Loss</option>
+</select>
+
+<button onclick="addTrade()">Add Trade</button>
+
+<h3>📈 Trades</h3>
+<div id="list"></div>
+
+<div class="summary">
+  <p>Total Trades: <span id="total">0</span></p>
+  <p>Wins: <span id="wins">0</span></p>
+  <p>Losses: <span id="losses">0</span></p>
+  <p>Win Rate: <span id="winrate">0%</span></p>
+  <p>Total PnL: <span id="totalpnl">0</span></p>
+</div>
+
+<script>
+let trades = JSON.parse(localStorage.getItem("trades")) || [];
+
+function addTrade() {
+  let pair = document.getElementById("pair").value;
+  let entry = document.getElementById("entry").value;
+  let sl = document.getElementById("sl").value;
+  let pnl = parseFloat(document.getElementById("pnl").value);
+  let type = document.getElementById("type").value;
+
+  let trade = {pair, entry, sl, pnl, type};
+  trades.push(trade);
+
+  localStorage.setItem("trades", JSON.stringify(trades));
+  updateUI();
+}
+
+function updateUI() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  let wins = 0, losses = 0, totalPnL = 0;
+
+  trades.forEach(t => {
+    let div = document.createElement("div");
+    div.className = "card " + t.type;
+
+    div.innerHTML = `
+      <b>${t.pair}</b><br>
+      Entry: ${t.entry} | SL: ${t.sl}<br>
+      PnL: ${t.pnl}
+    `;
+
+    if (t.type === "win") wins++;
+    else losses++;
+
+    totalPnL += t.pnl;
+
+    list.appendChild(div);
+  });
+
+  let total = trades.length;
+  let winrate = total ? ((wins / total) * 100).toFixed(1) : 0;
+
+  document.getElementById("total").innerText = total;
+  document.getElementById("wins").innerText = wins;
+  document.getElementById("losses").innerText = losses;
+  document.getElementById("winrate").innerText = winrate + "%";
+  document.getElementById("totalpnl").innerText = totalPnL;
+
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
